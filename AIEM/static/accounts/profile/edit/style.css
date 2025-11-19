@@ -1,0 +1,149 @@
+
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            display: flex;
+        }
+    .sidebar {
+      width: 250px;
+      background: #1e1e2f;
+      color: #fff;
+      height: 100vh;
+      position: fixed;
+      padding-top: 20px;
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 22px;
+    }
+    .sidebar a {
+      display: block;
+      padding: 15px 25px;
+      color: #ddd;
+      text-decoration: none;
+    }
+    .sidebar a:hover {
+      background: #2f2f45;
+      color: #fff;
+    }
+
+   .content {
+            margin-left: 250px;
+            padding: 20px;
+            width: 100%;
+            height: 100%;
+        }
+
+/* Profile Card */
+.profile-card, .max-w-3xl {
+    background-color: white;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-radius: 1rem;
+    padding: 2rem;
+}
+
+.profile-card img, #avatarPreview {
+    height: 6rem;
+    width: 6rem;
+    border-radius: 9999px; /* fully round */
+    object-fit: cover;
+    border: 2px solid #e5e7eb; /* Tailwind gray-200 */
+}
+
+/* Profile Header */
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.profile-header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1f2937; /* Tailwind gray-800 */
+}
+
+.profile-header p {
+    color: #6b7280; /* Tailwind gray-500 */
+}
+
+/* Details Grid */
+.details, .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+@media(min-width: 768px) {
+    .details, .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.details div, .grid div {
+    background-color: #f9fafb; /* Tailwind gray-50 */
+    padding: 1rem;
+    border-radius: 0.5rem;
+}
+
+.details p.value, .grid p.value {
+    color: #1f2937; /* Tailwind gray-800 */
+}
+
+/* Buttons */
+.buttons, .flex.justify-between {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.buttons a, .flex.justify-between button {
+    padding: 0.5rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+.buttons a.edit, button.bg-blue-600 {
+    background-color: #2563eb;
+    color: white;
+}
+
+.buttons a.logout, button.bg-red-600 {
+    background-color: #dc2626;
+    color: white;
+}
+
+.buttons a.edit:hover, button.bg-blue-600:hover {
+    background-color: #1d4ed8;
+}
+
+.buttons a.logout:hover, button.bg-red-600:hover {
+    background-color: #b91c1c;
+}
+
+/* Member Since */
+.member-since {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-top: 1rem;
+}
+
+/* Form inputs */
+input, textarea {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    border: 1px solid #d1d5db; /* gray-300 */
+    outline: none;
+    transition: ring 0.3s ease;
+}
+
+input:focus, textarea:focus {
+    border-color: #3b82f6; /* Tailwind blue-500 */
+    box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+}

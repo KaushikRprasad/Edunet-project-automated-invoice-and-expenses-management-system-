@@ -1,0 +1,78 @@
+    {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expenses</title>
+
+    <link rel="stylesheet" href="{% static 'expenses/list/css/style.css' %}">
+</head>
+<body>
+    <div class="sidebar">
+        <h2>📊 FinSight</h2>
+        <a href="/dashboard/" >🏠 Dashboard</a>
+        <a href="/list/" >🧾 Invoices</a>
+        <a href="/expenses/" class="active">💰 Expenses</a>
+         <a href="/expenses/add/">➕ Add Expense</a>
+        <a href="/reports/">📈 Reports</a>
+        <a href="/accounts/profile/">👤 Profile</a>
+    </div>
+    <div class="content">
+        <h1>Expense List</h1>
+        <form method="GET" class="top-bar">
+            <div>
+                <input type="text" name="search" placeholder="Search expense..."
+                       value="{{ request.GET.search }}">
+                <select name="category">
+                    <option value="">All Categories</option>
+                   
+                    <option value="Personal" {% if request.GET.category == 'Personal' %}selected{% endif %}>Personal</option>
+                    <option value="Business" {% if request.GET.category == 'Business' %}selected{% endif %}>Business</option>
+                    <option value="Other" {% if request.GET.category == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+
+                <button type="submit">Filter</button>
+            </div>
+        </form>
+
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Amount</th>
+                <th>Category</th>
+                <th>Date</th>
+                
+            </tr>
+
+            {% for exp in expenses %}
+            <tr>
+                <td>{{ exp.id }}</td>
+                <td>{{ exp.title }}</td>
+                <td>₹{{ exp.amount }}</td>
+                <td>{{ exp.category }}</td>
+                <td>{{ exp.created_at }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align:center;">No expenses found</td>
+            </tr>
+            {% endfor %}
+        </table>
+        <div class="pagination">
+            {% if expenses.has_previous %}
+                <a href="?page={{ expenses.previous_page_number }}&search={{ request.GET.search }}&category={{ request.GET.category }}">Prev</a>
+            {% endif %}
+
+            <span>Page {{ expenses.number }} of {{ expenses.paginator.num_pages }}</span>
+
+            {% if expenses.has_next %}
+                <a href="?page={{ expenses.next_page_number }}&search={{ request.GET.search }}&category={{ request.GET.category }}">Next</a>
+            {% endif %}
+        </div>
+
+    </div>
+
+</body>
+</html>

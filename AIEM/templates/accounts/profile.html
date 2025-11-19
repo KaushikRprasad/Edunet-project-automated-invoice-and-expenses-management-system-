@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - AIEM</title>
+    <link rel="stylesheet" href="{% static 'accounts/profile/style.css' %}">
+</head>
+<body>
+
+ 
+
+    <div class="sidebar">
+    <h2>📊 FinSight</h2>
+    <a href="/dashboard/">🏠 Dashboard</a>
+    <a href="/list/">🧾 Invoices</a>
+    <a href="/expenses/">💰 Expenses</a>
+    <a href="/reports/">📈  Reports</a>
+    <a href="/accounts/profile/">👤 Profile</a>
+  </div>
+
+    <main class="content">
+        <h1>Your Profile</h1>
+
+        <div class="profile-card">
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <p class="success">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+           <div class="profile-header">
+                
+                <div>
+                    <h2>{{ user.username }}</h2>
+                    <p>User Type: {{ user.profile.user_type|default:"Member" }}</p>
+                    <p class="member-since">Member since: {{ user.date_joined|date:"M d, Y" }}</p>
+                </div>
+            </div> 
+
+            <div class="details">
+                <div>
+                    <p>First Name:</p>
+                    <p class="value">{{ user.first_name }}</p>
+                </div>
+                <div>
+                    <p>Last Name:</p>
+                    <p class="value">{{ user.last_name }}</p>
+                </div>
+                <div>
+                    <p>Email:</p>
+                    <p class="value">{{ user.email }}</p>
+                </div>
+                <div>
+                    <p>Phone:</p>
+                    <p class="value">{{ user.profile.phone|default:"Not Provided" }}</p>
+                </div>
+                <div>
+                    <p>Address:</p>
+                    <p class="value">{{ user.profile.address|default:"Not Provided" }}</p>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <a href="{% url 'edit_profile' %}" class="edit">Edit Profile</a>
+                <a href="{% url 'logout' %}" class="logout">Logout</a>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

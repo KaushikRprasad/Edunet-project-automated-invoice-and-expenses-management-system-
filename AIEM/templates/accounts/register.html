@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <style>
+        /* Global Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4c6ef5, #6a82fb);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Card Container */
+        .card {
+            background-color: #fff;
+            padding: 40px 35px;
+            border-radius: 16px;
+            width: 400px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 28px;
+        }
+
+        /* Form Styles */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input, select, textarea, button {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #4c6ef5;
+            box-shadow: 0 0 5px rgba(76,110,245,0.3);
+            outline: none;
+        }
+
+        button {
+            background-color: #4c6ef5;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #3b5bdb;
+        }
+
+        /* Messages / Links */
+        p {
+            text-align: center;
+            margin-top: 20px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        a {
+            color: #4c6ef5;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Django messages */
+        .alert {
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .success {
+            background-color: #d3f9d8;
+            color: #2b8a3e;
+            border: 1px solid #74c69d;
+        }
+
+        .error {
+            background-color: #ffe3e3;
+            color: #c92a2a;
+            border: 1px solid #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Create Account</h2>
+
+
+ <form method="POST">
+    {% csrf_token %}
+
+    <!-- Show errors -->
+    {% if form.errors %}
+    <div class="alert error">
+        {% for field in form %}
+            {% for error in field.errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <input name="username" placeholder="Username" required>
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password1" type="password" placeholder="Password" required>
+    <input name="password2" type="password" placeholder="Confirm Password" required>
+
+    <select name="user_type" required>
+        <option value="" disabled selected>Select user type</option>
+        {% for value, label in form.fields.user_type.choices %}
+            <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Register</button>
+</form>
+
+
+
+       
+
+    <p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
+</div>
+
+</body>
+</html>

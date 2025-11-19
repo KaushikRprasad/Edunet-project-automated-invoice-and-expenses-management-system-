@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Finance Dashboard</title>
+  <link rel="stylesheet" href="{% static 'invoices/dashboard/css/style.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+  <div class="sidebar">
+    <h2>📊 FinSight</h2>
+    <a href="/dashboard/">🏠 Dashboard</a>
+    <a href="/list/">🧾 Invoices</a>
+    <a href="/expenses/">💰 Expenses</a>
+    <a href="/reports/">📈 Reports</a>
+    <a href="/accounts/profile/">👤 Profile</a>
+  </div>
+
+  <div class="navbar">
+
+
+    <form method="GET" action="/dashboard/" class="search-form">
+      <input type="text" name="q" placeholder="Search anything..." value="{{ request.GET.q }}">
+      <button type="submit">🔍</button>
+    </form>
+
+    <div>
+      <a href="/accounts/profile/">👤</a>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <h1>💼 Finance Dashboard</h1>
+    
+
+    <div class="stats">
+      <div class="card">
+        <h3>Total Invoices</h3>
+        <h2>{{ total_invoices }}</h2>
+      </div>
+      <div class="card">
+        <h3>Total Expense</h3>
+        <h2>₹{{ total_expense }}</h2>
+      </div>
+      <div class="card">
+        <h3>Total Vendors</h3>
+        <h2>{{ total_vendors }}</h2>
+      </div>
+    </div>
+
+    <div class="tables">
+      <div style="flex: 1;">
+        <h3>Recent Invoices</h3>
+        <table>
+          <tr>
+            <th>Invoice No</th>
+            <th>Vendor</th>
+            <th>Date</th>
+            <th>Amount</th>
+          </tr>
+          {% for inv in latest_invoices %}
+          <tr>
+            <td>{{ inv.invoice_number }}</td>
+            <td>{{ inv.vendor.name }}</td>
+            <td>{{ inv.date }}</td>
+            <td>₹{{ inv.total_amount }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+
+      <div style="flex: 1;">
+        <h3>Recent Expenses</h3>
+        <table>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Date</th>
+          </tr>
+          {% for exp in latest_expenses %}
+          <tr>
+            <td>{{ exp.id }}</td>
+            <td>{{ exp.title }}</td>
+            <td>₹{{ exp.amount }}</td>
+            <td>{{ exp.category }}</td>
+            <td>{{ exp.created_at }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

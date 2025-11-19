@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Invoices</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'invoices/list/css/style.css' %}">
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>📊 FinSight</h2>
+    <a href="/dashboard/">🏠 Dashboard</a>
+    <a href="/list/" class="active">🧾 Invoices</a>
+     <a href="/upload/">➕ Create New Invoice</a>
+    <a href="/expenses/">💰 Expenses</a>
+    <a href="/reports/">📈 Reports</a>
+    <a href="/accounts/profile/">👤 Profile</a>
+</div>
+
+<div class="content">
+    <h1>Invoice List</h1>
+
+  
+    <form method="GET" class="top-bar">
+        <div>
+            <input type="text" name="search" placeholder="Search Invoice No or Vendor..."
+                   value="{{ request.GET.search }}">
+
+            <input type="date" name="start_date" value="{{ request.GET.start_date }}">
+            <input type="date" name="end_date" value="{{ request.GET.end_date }}">
+
+            <input type="number" name="max_amount" placeholder="Max Amount"
+                   value="{{ request.GET.max_amount }}">
+
+            <button type="submit">Filter</button>
+        </div>
+    </form>
+
+
+    {% comment %} <a href="/upload/" class="button" style="margin-bottom: 15px; display:inline-block;">
+        ➕ Create New Invoice
+    </a> {% endcomment %}
+
+    <table>
+        <tr>
+            <th>Invoice No</th>
+            <th>Vendor</th>
+            <th>Date</th>
+            <th>Amount</th>
+        </tr>
+
+        {% for inv in invoices %}
+        <tr>
+            <td>{{ inv.invoice_number }}</td>
+            <td>{{ inv.vendor.name }}</td>
+            <td>{{ inv.date }}</td>
+            <td>₹{{ inv.total_amount }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4" style="text-align:center;">No invoices found</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+
+    <div class="pagination">
+        {% if invoices.has_previous %}
+            <a href="?page={{ invoices.previous_page_number }}&search={{ request.GET.search }}&start_date={{ request.GET.start_date }}&end_date={{ request.GET.end_date }}&max_amount={{ request.GET.max_amount }}">Prev</a>
+        {% endif %}
+
+        <span>Page {{ invoices.number }} of {{ invoices.paginator.num_pages }}</span>
+
+        {% if invoices.has_next %}
+            <a href="?page={{ invoices.next_page_number }}&search={{ request.GET.search }}&start_date={{ request.GET.start_date }}&end_date={{ request.GET.end_date }}&max_amount={{ request.GET.max_amount }}">Next</a>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>

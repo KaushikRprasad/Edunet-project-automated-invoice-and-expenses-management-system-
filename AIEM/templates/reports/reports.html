@@ -1,0 +1,279 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reports</title>
+  <link rel="stylesheet" href="{% static 'reports/css/style.css' %}">
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>📊 FinSight</h2>
+  <a href="/dashboard/">🏠 Dashboard</a>
+  <a href="/list/">🧾 Invoices</a>
+  <a href="/expenses/">💰 Expenses</a>
+  <a class="active" href="/reports/">📈 Reports</a>
+  <a href="/accounts/profile/">👤 Profile</a>
+</div>
+
+<div class="content">
+  <div class="title-row">
+    <h1 id="pageTitle">📈 Finance Reports</h1>
+
+    <div class="title-actions">
+      <button id="downloadPdfBtn" class="btn">Download PDF</button>
+      <button id="exportExcelBtn" class="btn">Export Excel</button>
+    </div>
+  </div>
+
+  <div class="quick-filters">
+    <button class="quick" data-range="today">Today</button>
+    <button class="quick" data-range="this_month">This Month</button>
+    <button class="quick" data-range="last_month">Last Month</button>
+  </div>
+
+  <form method="GET" class="filter-box">
+    <div><label>From</label><input type="date" name="start" value="{{ start }}"></div>
+    <div><label>To</label><input type="date" name="end" value="{{ end }}"></div>
+    <button type="submit" class="btn primary">Filter</button>
+  </form>
+
+  <div class="stats-outer">
+    <div class="stats">
+      <div class="card stat-card">
+        <small>Total Invoices</small>
+        <h2 class="stat" data-target="{{ total_invoices }}">₹0</h2>
+      </div>
+      <div class="card stat-card">
+        <small>Total Expenses</small>
+        <h2 class="stat" data-target="{{ total_expenses }}">₹0</h2>
+      </div>
+      <div class="card stat-card">
+        <small>Net Balance</small>
+        <h2 class="stat" data-target="{{ net_balance }}">₹0</h2>
+      </div>
+    </div>
+
+    <div class="insights">
+      <div class="insight card">Avg Invoice / day: <strong>₹{{ avg_invoice_per_day }}</strong></div>
+      <div class="insight card">Avg Expense / day: <strong>₹{{ avg_expense_per_day }}</strong></div>
+      <div class="insight card">Biggest Expense Category: <strong>{{ biggest_expense_category|default:"N/A" }}</strong></div>
+      <div class="insight card">Best Invoice Date: <strong>{{ best_date|default:"N/A" }}</strong></div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="chart-card">
+      <h3>📊 Invoice vs Expense Trend</h3>
+      <canvas id="trendChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <h3>📈 Monthly Revenue vs Expenses</h3>
+      <canvas id="barChart"></canvas>
+    </div>
+
+    <div class="chart-card small">
+      <h3>📌 Category Expense Breakdown</h3>
+      <canvas id="categoryChart"></canvas>
+    </div>
+  </div>
+
+  <div class="table-card fade-up">
+    <h3>Detailed Records</h3>
+    <table id="recordsTable">
+      <thead>
+        <tr><th>Date</th><th>Type</th><th>Title</th><th>Amount</th></tr>
+      </thead>
+      <tbody>
+      {% for item in combined %}
+        <tr>
+          <td>{{ item.date }}</td>
+          <td>{{ item.type }}</td>
+          <td>{{ item.title }}</td>
+          <td>₹{{ item.amount }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+
+function animateCount(el, target) {
+  const prefix = el.textContent.trim().startsWith("₹") ? "₹" : "";
+  let start = 0;
+  const duration = 1100;
+  const stepTime = 16;
+  const steps = Math.ceil(duration / stepTime);
+  const increment = (target - start) / steps;
+  let current = start;
+  let i = 0;
+  const timer = setInterval(()=> {
+    current += increment;
+    i++;
+    if (i >= steps) {
+      clearInterval(timer);
+      el.textContent = prefix + Number(target).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    } else {
+      el.textContent = prefix + Number(current).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+  }, stepTime);
+}
+
+document.querySelectorAll('.stat').forEach(el=>{
+  const target = parseFloat(el.getAttribute('data-target') || 0) || 0;
+  animateCount(el, target);
+});
+
+document.querySelectorAll('.quick').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const range = btn.dataset.range;
+    const startInput = document.querySelector('input[name="start"]');
+    const endInput = document.querySelector('input[name="end"]');
+    const today = new Date();
+    if (range === 'today') {
+      const s = today.toISOString().slice(0,10);
+      startInput.value = s; endInput.value = s;
+    } else if (range === 'this_month') {
+      const s = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0,10);
+      startInput.value = s; endInput.value = today.toISOString().slice(0,10);
+    } else if (range === 'last_month') {
+      const firstDayLast = new Date(today.getFullYear(), today.getMonth()-1, 1);
+      const lastDayLast = new Date(today.getFullYear(), today.getMonth(), 0);
+      startInput.value = firstDayLast.toISOString().slice(0,10);
+      endInput.value = lastDayLast.toISOString().slice(0,10);
+    }
+  });
+});
+
+
+const trendCtx = document.getElementById('trendChart').getContext('2d');
+const barCtx = document.getElementById('barChart').getContext('2d');
+const catCtx = document.getElementById('categoryChart').getContext('2d');
+
+const invGrad = trendCtx.createLinearGradient(0,0,0,400);
+invGrad.addColorStop(0, 'rgba(76,175,80,0.45)');
+invGrad.addColorStop(1, 'rgba(76,175,80,0)');
+
+const expGrad = trendCtx.createLinearGradient(0,0,0,400);
+expGrad.addColorStop(0, 'rgba(244,67,54,0.45)');
+expGrad.addColorStop(1, 'rgba(244,67,54,0)');
+
+const trendChart = new Chart(trendCtx, {
+  type: 'line',
+  data: {
+    labels: {{ labels|safe }},
+    datasets: [
+      {
+        label: 'Invoices',
+        data: {{ invoice_data|safe }},
+        borderColor: '#4caf50',
+        backgroundColor: invGrad,
+        tension: 0.4,
+        pointRadius: 4,
+        borderWidth: 3,
+        fill: true
+      },
+      {
+        label: 'Expenses',
+        data: {{ expense_data|safe }},
+        borderColor: '#f44336',
+        backgroundColor: expGrad,
+        tension: 0.4,
+        pointRadius: 4,
+        borderWidth: 3,
+        fill: true
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' } },
+    scales: { y: { grid: { color: 'rgba(0,0,0,0.05)' } } }
+  }
+});
+
+const barChart = new Chart(barCtx, {
+  type: 'bar',
+  data: {
+    labels: {{ month_labels|safe }},
+    datasets: [
+      { label: 'Revenue', data: {{ month_invoice_data|safe }}, backgroundColor: '#42A5F5' },
+      { label: 'Expenses', data: {{ month_expense_data|safe }}, backgroundColor: '#FFA726' }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' } }
+  }
+});
+
+const categoryChart = new Chart(catCtx, {
+  type: 'pie',
+  data: {
+    labels: {{ category_labels|safe }},
+    datasets: [{
+      data: {{ category_values|safe }},
+      backgroundColor: ['#42A5F5','#66BB6A','#FFA726','#AB47BC','#26C6DA'],
+      borderWidth: 1,
+      borderColor: '#ffffff'
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins:{legend:{position:'bottom'}}}
+});
+
+document.getElementById('downloadPdfBtn').addEventListener('click', async () => {
+  const el = document.querySelector('.content');
+
+  const canvas = await html2canvas(el, { scale: 2 });
+  const imgData = canvas.toDataURL('image/png');
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF('p', 'mm', 'a4');
+  const imgProps = pdf.getImageProperties(imgData);
+  const pdfWidth = pdf.internal.pageSize.getWidth();
+  const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+  pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+  pdf.save('finance-report.pdf');
+});
+
+document.getElementById('exportExcelBtn').addEventListener('click', () => {
+  const ws_data = [['Date','Type','Title','Amount']];
+  const rows = document.querySelectorAll('#recordsTable tbody tr');
+  rows.forEach(r => {
+    const cols = r.querySelectorAll('td');
+    ws_data.push([
+      cols[0].innerText.trim(),
+      cols[1].innerText.trim(),
+      cols[2].innerText.trim(),
+      cols[3].innerText.replace('₹','').trim()
+    ]);
+  });
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(ws_data);
+  XLSX.utils.book_append_sheet(wb, ws, 'Records');
+  XLSX.writeFile(wb, 'finance-records.xlsx');
+});
+
+document.querySelectorAll('.fade-up').forEach(el=>{
+  el.style.opacity = 0;
+  el.style.transform = 'translateY(8px)';
+  setTimeout(()=> {
+    el.style.transition = 'opacity 600ms ease, transform 600ms ease';
+    el.style.opacity = 1;
+    el.style.transform = 'translateY(0)';
+  }, 200);
+});
+</script>
+</body>
+</html>
